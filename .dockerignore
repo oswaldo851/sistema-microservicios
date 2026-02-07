@@ -1,0 +1,11 @@
+# No subir archivos de storage al build (ya los montas por volumen)
+storage/
+public/storage
+
+# No subir dependencias (se instalan en el contenedor o se montan)
+vendor/
+node_modules/
+
+# No subir archivos de sistema o Git
+.git
+.env

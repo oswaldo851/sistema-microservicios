@@ -1,0 +1,24 @@
+# Laravel
+/vendor
+/node_modules
+.env
+/storage/*.key
+.phpunit.result.cache
+
+# React
+/build
+/node_modules
+.env
+
+# Spring Boot
+/target
+*.class
+*.jar
+*.war
+
+# VSCode
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db

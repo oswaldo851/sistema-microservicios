@@ -1,0 +1,65 @@
+services:
+
+  mysql-mascota:
+    image: mysql:8
+    container_name: mysql_mascota
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: masco
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_mascota:/var/lib/mysql
+
+  # Laravel backend Mascota
+  mascota-backend:
+    build: ./mascota
+    container_name: mascota_backend
+    volumes:
+      - ./mascota:/var/www/mascota
+      - ./mascota/storage/app/public:/var/www/mascota/storage/app/public   # bind mount local para persistencia
+    depends_on:
+      - mysql-mascota
+    expose:
+      - "9000"  # PHP-FPM
+
+  postgres-citas:
+    image: postgres:15
+    container_name: postgres_citas
+    environment:
+      POSTGRES_DB: citasdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_citas:/var/lib/postgresql/data
+
+  citas-backend:
+    build: ./citas-services
+    container_name: citas_backend
+    volumes:
+      - ./uploads_data:/app/uploads
+    ports:
+      - "8081:8080"
+    depends_on:
+      - postgres-citas
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_gateway
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./mascota:/var/www/mascota
+      - ./mascota/storage/app/public:/var/www/mascota/storage/app/public
+      - ./citas-services:/var/www/citas
+      - ./uploads_data:/app/uploads
+    depends_on:
+      - mascota-backend
+      - citas-backend
+
+volumes:
+  mysql_mascota:
+  postgres_citas:
