@@ -4,10 +4,6 @@ management:
       exposure:
         include: mappings
 
-server:
-  servlet:
-    context-path: /api
-
 spring:
   datasource:
     url: jdbc:postgresql://postgres-citas:5432/citasdb
@@ -34,6 +30,9 @@ spring:
 
 upload:
   path: /app/uploads
+
+jwt:
+  secret: ${JWT_SECRET}
 
   
 

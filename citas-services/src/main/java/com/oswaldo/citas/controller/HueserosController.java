@@ -8,9 +8,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
-@RequestMapping("/hueseros")
+@RequestMapping("/huesero")
 public class HueserosController {
 
     private final HueserosService hueseroService;

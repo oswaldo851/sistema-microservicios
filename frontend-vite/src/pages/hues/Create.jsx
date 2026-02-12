@@ -2,11 +2,25 @@ import React, { useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 
-const API_UPLOAD = "http://localhost:8080/api/uploads"; // Cambiado a 8080
-const API_HERBOS = "http://localhost:8080/api/hueseros";
+const API_UPLOAD = "http://localhost/api/uploads"; // Cambiado a 8080
+const API_HERBOS = "http://localhost/api/huesero";
 
 export default function CreateHuesero() {
   const navigate = useNavigate();
+  
+    useEffect(() => {
+      const token = localStorage.getItem("token");
+  
+      if (!token) {
+        navigate("/login");
+      }
+    }, [navigate]);
+  
+    const handleLogout = () => {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      navigate("/login");
+    };
 
   const [form, setForm] = useState({
     image: null,

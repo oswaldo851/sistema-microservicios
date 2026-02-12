@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/api/hueseros";
+const API_URL = "http://localhost:8080/api/huesero";
 
 export default function HuesDetail() {
   const { id } = useParams(); // toma el id de la URL
@@ -22,7 +22,7 @@ export default function HuesDetail() {
   if (!huesero) return <p className="text-center mt-10">Cargando...</p>;
 
   const imageUrl = huesero.imageUrl
-    ? `http://localhost:8080${huesero.imageUrl}`
+    ? `http://localhost/api${huesero.imageUrl}`
     : "/placeholder.png";
 
   return (

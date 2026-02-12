@@ -18,6 +18,8 @@
 
 # VSCode
 .vscode/
+uploads_data/
+mascota/storage/app/public/
 
 # Sistema
 .DS_Store

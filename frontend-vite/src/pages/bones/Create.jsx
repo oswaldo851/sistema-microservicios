@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import axios from 'axios';
 import { motion } from "framer-motion";
 // import { useNavigate } from "react-router-dom"; // opcional
@@ -39,11 +39,27 @@ const MunicipalitiesWithConvenio = {
   "Veracruz": ["No hay convenio"],
 };
 
-const API_CITAS = "http://localhost:8080/api/citas";
+const API_CITAS = "http://localhost/api/bonesetter";
 
 function Create() {
-  // const navigate = useNavigate(); // opcional
 
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      navigate("/login");
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login");
+  };
+
+  // const navigate = useNavigate(); // opcional
   const [form, setForm] = useState({
     image: null,
     first_name: '',

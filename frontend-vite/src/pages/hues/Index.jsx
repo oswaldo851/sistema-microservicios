@@ -1,24 +1,47 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/api/hueseros";
+const API_URL = "http://localhost/api/huesero";
 
 export default function Index() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      navigate("/login");
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login");
+  };
   const [items, setItems] = useState([]);
   const [links, setLinks] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
-    axios
-      .get(API_URL, { params: Object.fromEntries(searchParams) })
-      .then((res) => {
-        const data = res.data;
-        setItems(Array.isArray(data) ? data : data.data ?? []);
-        setLinks(data.links ?? null);
-      })
-      .catch(console.error);
-  }, [searchParams]);
+  const token = localStorage.getItem("token");
+
+  axios.get(API_URL, {
+    params: Object.fromEntries(searchParams),
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  })
+  .then((res) => {
+    const data = res.data;
+    setItems(Array.isArray(data) ? data : data.data ?? []);
+    setLinks(data.links ?? null);
+  })
+  .catch(console.error);
+
+}, [searchParams]);
+
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 text-gray-800">
@@ -42,6 +65,19 @@ export default function Index() {
             <h1 className="text-3xl md:text-4xl font-bold mb-4">
               Plantas medicinales y sus usos
             </h1>
+            {/* 🔥 Botón cerrar sesión */}
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: "8px 15px",
+            backgroundColor: "red",
+            color: "white",
+            border: "none",
+            cursor: "pointer"
+          }}
+        >
+          Cerrar sesión
+        </button>
             <p className="text-lg opacity-95">
               Las plantas medicinales han sido utilizadas desde tiempos ancestrales
               para aliviar dolencias y fortalecer la salud de forma natural.
@@ -67,7 +103,7 @@ export default function Index() {
           <div className="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {items.map((huesero) => {
               const imageUrl = huesero.imageUrl
-  ? `http://localhost:8080/api${huesero.imageUrl}` 
+  ? `http://localhost/api${huesero.imageUrl}` 
   : "/placeholder.png";
 
               return (

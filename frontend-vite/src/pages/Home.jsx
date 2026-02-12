@@ -9,6 +9,11 @@ export default function Home() {
       {/* Topbar */}
       <header className="topbar">
         <h2 className="topbar-title">Mi Espacio</h2>
+
+        <div className="topbar-actions">
+  <Link to="/login" className="btn btn-login">Iniciar sesión</Link>
+  <Link to="/register" className="btn btn-register">Registrarse</Link>
+</div>
       </header>
 
       {/* Contenido principal */}

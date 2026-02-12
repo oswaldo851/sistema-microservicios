@@ -8,7 +8,7 @@ import com.oswaldo.citas.service.StorageService;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/uploads")
+@RequestMapping("/upload")
 public class UploadController {
 
     private final StorageService storageService;
