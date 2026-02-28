@@ -8,7 +8,7 @@ import com.oswaldo.citas.service.StorageService;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/upload")
+@RequestMapping("/uploads")
 public class UploadController {
 
     private final StorageService storageService;
@@ -19,7 +19,7 @@ public class UploadController {
 
     @PostMapping
 public ResponseEntity<Map<String, String>> upload(@RequestParam("file") MultipartFile file) {
-    String filename = storageService.save(file); // Solo guarda el nombre o la ruta relativa
+    String filename = storageService.save(file, "uploads"); // Solo guarda el nombre o la ruta relativa
     // Como Nginx sirve las imágenes en /uploads/, devolvemos esa base
     return ResponseEntity.ok(Map.of("url", "/uploads/" + filename));
 }

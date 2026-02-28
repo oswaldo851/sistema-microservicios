@@ -33,13 +33,14 @@ public class JwtFilter extends OncePerRequestFilter {
 
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
+            try {
 
             Claims claims = jwtUtil.getClaims(token);
 
             String role = claims.get("role", String.class);
 
             List<GrantedAuthority> authorities =
-                List.of(new SimpleGrantedAuthority("ROLE_" + role));
+                List.of(new SimpleGrantedAuthority(role));
 
             UsernamePasswordAuthenticationToken auth =
                 new UsernamePasswordAuthenticationToken(
@@ -49,9 +50,11 @@ public class JwtFilter extends OncePerRequestFilter {
                 );
 
             SecurityContextHolder.getContext().setAuthentication(auth);
+            } catch (Exception e) {
+    SecurityContextHolder.clearContext();
+}
         }
 
         filterChain.doFilter(request, response);
     }
 }
-

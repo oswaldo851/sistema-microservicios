@@ -1,32 +1,49 @@
 package com.oswaldo.citas.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-
+import com.oswaldo.citas.dto.BonesetterDTO;
+import com.oswaldo.citas.dto.BonesetterResponseDTO;
 import com.oswaldo.citas.entity.Bonesetters;
 import com.oswaldo.citas.service.BonesettersService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/bonesetter")
-@CrossOrigin(origins = "*")
 public class BonesettersController {
-    private final BonesettersService citaService;
+    private final BonesettersService bonesetterService;
 
-    public BonesettersController(BonesettersService citaService) {
-        this.citaService = citaService;
+    public BonesettersController(BonesettersService bonesetterService) {
+        this.bonesetterService = bonesetterService;
     }
 
-    @GetMapping
-    public List<Bonesetters> listar() {
-        return citaService.listar();
-    }
+    @GetMapping("/me")
+public ResponseEntity<BonesetterResponseDTO> myProfile() {
+
+    Bonesetters b = bonesetterService.getMyProfile();
+
+    BonesetterResponseDTO dto = new BonesetterResponseDTO(
+            b.getId(),
+            b.getImage(),
+            b.getFirstName(),
+            b.getLastName(),
+            b.getBio(),
+            b.getGender(),
+            b.getState(),
+            b.getBirthDate(),
+            b.getExperienceYears(),
+            b.getAgreement(),
+            b.getContactForm(),
+            b.getMunicipality(),
+            b.getStatus()
+    );
+
+    return ResponseEntity.ok(dto);
+}
+
 
     @PostMapping
-    public Bonesetters crear(@RequestBody Bonesetters cita) {
-        return citaService.guardar(cita);
+    public ResponseEntity<?> create(@RequestBody BonesetterDTO dto) {
+        bonesetterService.save(dto);
+        return ResponseEntity.ok().build();
     }
 }

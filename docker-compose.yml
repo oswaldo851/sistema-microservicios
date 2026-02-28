@@ -22,6 +22,8 @@ services:
       - mysql-mascota
     expose:
       - "9000"  # PHP-FPM
+    environment:
+      JWT_SECRET: mi_clave_super_secreta_123456789
 
   postgres-citas:
     image: postgres:15
@@ -69,6 +71,27 @@ services:
     environment:
       JWT_SECRET: mi_clave_super_secreta_123456789
 
+  mongodb:
+    image: mongo
+    container_name: mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: 1234
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  interaction-backend:
+    build: ./interaction
+    container_name: interaction_backend
+    ports:
+      - "8083:8080"
+    depends_on:
+      - mongodb
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://admin:1234@mongodb:27017/comentariosdb?authSource=admin
+
   nginx:
     image: nginx:alpine
     container_name: nginx_gateway
@@ -81,12 +104,15 @@ services:
       - ./citas-services:/var/www/citas
       - ./uploads_data:/app/uploads
       - ./auth-service:/var/www/auth
+      - ./interaction:/var/www/interaction
     depends_on:
       - mascota-backend
       - citas-backend
       - auth-service
+      - interaction-backend
 
 volumes:
   mysql_mascota:
   postgres_citas:
   postgres_authdata:
+  mongodb_data:

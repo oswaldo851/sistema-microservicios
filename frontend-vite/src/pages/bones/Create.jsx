@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from "react-router-dom";
-import axios from 'axios';
-import { motion } from "framer-motion";
-// import { useNavigate } from "react-router-dom"; // opcional
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
 
 const statesWithMunicipalities = {
   "Aguascalientes": ["Aguascalientes", "Asientos", "Calvillo"],
@@ -39,242 +37,292 @@ const MunicipalitiesWithConvenio = {
   "Veracruz": ["No hay convenio"],
 };
 
-const API_CITAS = "http://localhost/api/bonesetter";
+const API_UPLOAD = "http://localhost/api/images"; 
+const API_BONES = "http://localhost/api/bonesetter";
 
-function Create() {
-
+export default function CreateBonesetter() {
+  const token = localStorage.getItem("token");
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-
-    if (!token) {
+  
+    useEffect(() => {
+      const token = localStorage.getItem("token");
+  
+      if (!token) {
+        navigate("/login");
+      }
+    }, [navigate]);
+  
+    const handleLogout = () => {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
       navigate("/login");
-    }
-  }, [navigate]);
+    };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
-  };
-
-  // const navigate = useNavigate(); // opcional
   const [form, setForm] = useState({
     image: null,
-    first_name: '',
-    last_name: '',
-    bio: '',
-    gender: 'Masculino',
-    state: '',
-    municipality: '',
-    birth_date: '',
-    experience_years: '',
-    agreement: '',
-    contact_form: 'Personal',
+    firstName: "",
+    lastName: "",
+    gender: "",
+    state: "",
+    birthDate: "",
+    experienceYears: "",
+    agreement: "",
+    contactForm: "",
+    municipality: "",
+    status: "",
+    bio: "",
   });
 
   const [preview, setPreview] = useState(null);
+  const [errors, setErrors] = useState({});
 
-  useEffect(() => {
-    return () => preview && URL.revokeObjectURL(preview);
-  }, [preview]);
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
-  const guardar = async (e) => {
+  const handleImage = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setForm({ ...form, image: file });
+    setPreview(URL.createObjectURL(file));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrors({});
+
+    if (!form.firstName || !form.bio || !form.image) {
+      setErrors({ form: "Nombre, descripción e imagen son obligatorios" });
+      return;
+    }
 
     try {
-      const formData = new FormData();
-      Object.entries(form).forEach(([key, value]) => {
-        if (value) formData.append(key, value);
-      });
+      /* 📤 SUBIR IMAGEN */
+      const imageData = new FormData();
+      imageData.append("file", form.image);
 
-      await axios.post(API_CITAS, formData, {
+      const uploadResponse = await axios.post(API_UPLOAD, imageData, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${token}`,
         },
       });
+      const imageUrl = uploadResponse.data.url;
 
-      alert('🌿 Solicitud enviada correctamente');
+      /* 🧾 GUARDAR REGISTRO */
+      const jsonData = {
+        firstName: form.firstName,
+        lastName: form.lastName,
+        bio: form.bio,
+        gender: form.gender,
+        state: form.state,
+        birthDate: form.birthDate,
+        experienceYears: form.experienceYears,
+        agreement: form.agreement,
+        contactForm: form.contactForm,
+        municipality: form.municipality,
+        status: form.status,
+        image: imageUrl,
+      };
 
-      setForm({
-        image: null,
-        first_name: '',
-        last_name: '',
-        bio: '',
-        gender: 'Masculino',
-        state: '',
-        municipality: '',
-        birth_date: '',
-        experience_years: '',
-        agreement: '',
-        contact_form: 'Personal',
-      });
+      //mandar token al servidor
+await axios.post(API_BONES, jsonData, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
 
-      setPreview(null);
-      // navigate("/cateoni"); // opcional
+      alert("🌿 Registro guardado con éxito");
+      navigate("/");
 
     } catch (error) {
-      console.error(error);
-      alert('❌ Error al enviar solicitud');
+      console.error("Error completo:", error);
+      const msg =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Error desconocido";
+      setErrors({ api: `Error al guardar: ${msg}` });
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-teal-800 to-emerald-700 flex items-center justify-center p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="w-full max-w-6xl"
-      >
-        <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl shadow-2xl overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-900 to-teal-800 flex justify-center p-6">
+      <div className="w-full max-w-4xl bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl">
+      {/* 🔥 Botón cerrar sesión */}
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: "8px 15px",
+            backgroundColor: "red",
+            color: "white",
+            border: "none",
+            cursor: "pointer"
+          }}
+        >
+          Cerrar sesión
+        </button>
+        <div className="p-8 bg-gradient-to-r from-emerald-600 to-teal-500 rounded-t-3xl text-white">
+          <h3 className="text-2xl font-bold">🌿 Nuevo registro huesero</h3>
+        </div>
 
-          {/* Header */}
-          <div className="relative p-10 bg-gradient-to-r from-emerald-600 to-teal-500">
-            <h1 className="text-4xl font-bold text-white tracking-wide">
-              Nuevo Experto
-            </h1>
-            <p className="text-emerald-100 mt-2 max-w-xl">
-              Registra tus datos como especialista en medicina tradicional con
-              un perfil profesional y elegante.
-            </p>
-            <div className="absolute right-6 top-6 text-white/20 text-7xl font-black">
-              🌿
-            </div>
+        <form onSubmit={handleSubmit} className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* IMAGEN */}
+          <div className="md:col-span-2 flex justify-center">
+            <label className="cursor-pointer">
+              <input type="file" hidden accept="image/*" onChange={handleImage} />
+              <div
+                className="w-40 h-40 rounded-full border-4 border-dashed border-white/40 flex items-center justify-center text-white bg-cover bg-center"
+                style={{ backgroundImage: preview ? `url(${preview})` : "none" }}
+              >
+                {!preview && <span>📷 Subir Foto</span>}
+              </div>
+            </label>
           </div>
-
-          {/* FORM */}
-          <form onSubmit={guardar} className="p-10 grid grid-cols-1 md:grid-cols-2 gap-8">
-
-            {/* Imagen */}
-            <div className="md:col-span-2">
-              <label className="block text-sm text-white/80 mb-2">
-                Fotografía del experto
-              </label>
+          {[
+            ["firstName", "Nombre"],
+            ["lastName", "Apellido"],
+            ["status", "Status"],
+          ].map(([key, label]) => (
+            <div key={key}>
+              <label className="text-white text-sm">{label}</label>
               <input
-                type="file"
-                onChange={e => {
-                  setForm(prev => ({ ...prev, image: e.target.files[0] }));
-                  setPreview(URL.createObjectURL(e.target.files[0]));
-                }}
-                className="w-full file:mr-4 file:rounded-full file:border-0
-                file:bg-emerald-600 file:px-4 file:py-2
-                file:text-white hover:file:bg-emerald-700 text-white" required
+                name={key}
+                value={form[key]}
+                onChange={handleChange}
+                className="w-full mt-1 px-4 py-2 rounded-xl bg-white/20 border border-white/30 text-white"
               />
             </div>
+          ))}
 
-            {[
-              ["first_name", "Apellido paterno"],
-              ["last_name", "Apellido materno"],
-              ["birth_date", "Fecha de nacimiento", "date"],
-              ["experience_years", "Años de experiencia", "number"],
-            ].map(([key, label, type = "text"]) => (
-              <div key={key}>
-                <label className="block text-sm text-white/70 mb-1">
-                  {label}
-                </label>
-                <input
-                  type={type}
-                  value={form[key]}
-                  onChange={e =>
-                    setForm(prev => ({ ...prev, [key]: e.target.value }))
-                  }
-                  className="w-full rounded-xl px-4 py-3 text-white bg-white/20 border border-white/30" required
-                />
-              </div>
+          {/* Fecha nacimiento */}
+          <div>
+            <label className="block text-sm text-white/70 mb-1">
+              Fecha de nacimiento
+            </label>
+            <input
+              type="date"
+              name="birthDate"
+              value={form.birthDate}
+              onChange={handleChange}
+              className="w-full rounded-xl px-4 py-3 text-white bg-white/20 border border-white/30"
+              required
+            />
+          </div>
+
+          {/* Experiencia */}
+          <div>
+            <label className="block text-sm text-white/70 mb-1">
+              Años de experiencia
+            </label>
+            <input
+              type="number"
+              name="experienceYears"
+              value={form.experienceYears}
+              onChange={handleChange}
+              className="w-full rounded-xl px-4 py-3 text-white bg-white/20 border border-white/30"
+              required
+            />
+          </div>
+
+          {/* Estado */}
+          <select
+            name="state"
+            value={form.state}
+            onChange={(e) =>
+              setForm(prev => ({
+                ...prev,
+                state: e.target.value,
+                municipality: '',
+                agreement: false
+              }))
+            }
+            className="w-full rounded-xl px-4 py-3 text-white bg-white/20 border border-white/30"
+            required
+          >
+            <option value="" className="text-black bg-white">
+              Selecciona un estado
+            </option>
+            {Object.keys(statesWithMunicipalities).map(state => (
+              <option key={state} value={state} className="text-black bg-white">
+                {state}
+              </option>
             ))}
+          </select>
 
-            {/* Estado */}
-            <select
-              value={form.state}
-              onChange={e =>
-                setForm(prev => ({
-                  ...prev,
-                  state: e.target.value,
-                  municipality: '',
-                  agreement: '',
-                }))
-              }
-              className="w-full rounded-xl px-4 py-3 text-white bg-white/20 border border-white/30" required
-            >
-              <option value="" className="text-black bg-white">
-                Selecciona un estado
+          {/* Municipio */}
+          <select
+            name="municipality"
+            value={form.municipality}
+            disabled={!form.state}
+            onChange={handleChange}
+            className="w-full rounded-xl px-4 py-3 text-white bg-white/20 border border-white/30"
+            required
+          >
+            <option value="" className="text-black bg-white">
+              Selecciona un municipio
+            </option>
+            {statesWithMunicipalities[form.state]?.map(m => (
+              <option key={m} value={m} className="text-black bg-white">
+                {m}
               </option>
-              {Object.keys(statesWithMunicipalities).map(state => (
-                <option key={state} value={state} className="text-black bg-white">
-                  {state}
-                </option>
-              ))}
-            </select>
+            ))}
+          </select>
 
-            {/* Municipio */}
-            <select
-              value={form.municipality}
-              disabled={!form.state}
-              onChange={e =>
-                setForm(prev => ({ ...prev, municipality: e.target.value }))
-              }
-              className="w-full rounded-xl px-4 py-3 text-white bg-white/20 border border-white/30" required
-            >
-              <option value="" className="text-black bg-white">
-                Selecciona un municipio
+          {/* Convenio */}
+          <select
+            name="agreement"
+            value={form.agreement}
+            disabled={!form.municipality}
+            onChange={handleChange}
+            className="w-full rounded-xl px-4 py-3 text-white bg-white/20 border border-white/30"
+            required
+          >
+            <option value="" className="text-black bg-white">
+              Selecciona un convenio
+            </option>
+            {MunicipalitiesWithConvenio[form.municipality]?.map(c => (
+              <option key={c} value={c} className="text-black bg-white">
+                {c}
               </option>
-              {statesWithMunicipalities[form.state]?.map(m => (
-                <option key={m} value={m} className="text-black bg-white">
-                  {m}
-                </option>
-              ))}
-            </select>
+            ))}
+          </select>
 
-            {/* Convenio */}
-            <select
-              value={form.agreement}
-              disabled={!form.municipality}
-              onChange={e =>
-                setForm(prev => ({ ...prev, agreement: e.target.value }))
-              }
-              className="w-full rounded-xl px-4 py-3 text-white bg-white/20 border border-white/30" required
-            >
-              <option value="" className="text-black bg-white">
-                Selecciona un convenio
-              </option>
-              {MunicipalitiesWithConvenio[form.municipality]?.map(c => (
-                <option key={c} value={c} className="text-black bg-white">
-                  {c}
-                </option>
-              ))}
-            </select>
-
-            {/* Bio */}
+          <div className="md:col-span-2">
+            <label className="text-white text-sm">Descripción</label>
             <textarea
+              name="bio"
               rows={5}
               value={form.bio}
-              onChange={e =>
-                setForm(prev => ({ ...prev, bio: e.target.value }))
-              }
-              className="md:col-span-2 w-full rounded-2xl bg-white/20 border border-white/30 px-4 py-4 text-white" required
+              onChange={handleChange}
+              className="w-full mt-1 px-4 py-3 rounded-xl bg-white/20 border border-white/30 text-white"
             />
+          </div>
 
+          {errors.form && (
+            <p className="md:col-span-2 text-red-300 font-bold text-center">
+              {errors.form}
+            </p>
+          )}
+
+          {errors.api && (
+            <p className="md:col-span-2 text-red-300 font-bold text-center bg-red-900/50 p-2 rounded">
+              {errors.api}
+            </p>
+          )}
+
+          <div className="md:col-span-2 flex justify-center gap-4 mt-6">
+            <Link to="/" className="px-6 py-2 rounded-xl bg-white/10 text-white">
+              Cancelar
+            </Link>
             <button
               type="submit"
-              className="md:col-span-2 mt-6 bg-emerald-600 text-white py-3 rounded-xl font-semibold"
+              className="px-6 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700"
             >
-              Enviar solicitud
+              Guardar Registro
             </button>
-            <Link
-            to="/"
-            className="md:col-span-2 mt-6 bg-emerald-600 text-white py-3 rounded-xl font-semibold"
-          >
-            Regresar
-          </Link>
-
-          </form>
-        </div>
-      </motion.div>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
-
-export default Create;

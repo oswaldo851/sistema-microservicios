@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from 'axios';
 import { motion } from "framer-motion";
 // import { useNavigate } from "react-router-dom"; // opcional
@@ -39,15 +39,28 @@ const MunicipalitiesWithConvenio = {
   "Veracruz": ["No hay convenio"],
 };
 
-const API_HERBOLARIO = "http://localhost:8080/api/herbalists";
-
 function Create() {
-  // const navigate = useNavigate(); // opcional
+  const [hasProfile, setHasProfile] = useState(false);
+  const token = localStorage.getItem("token");
+  const navigate = useNavigate();
+
+  // 🔐 Protección de ruta
+  useEffect(() => {
+    if (!token) {
+      navigate("/login");
+    }
+  }, [navigate, token]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login");
+  };
 
   const [form, setForm] = useState({
     image: null,
+    name: '',
     first_name: '',
-    last_name: '',
     bio: '',
     gender: 'Masculino',
     state: '',
@@ -55,7 +68,6 @@ function Create() {
     birth_date: '',
     experience_years: '',
     agreement: '',
-    contact_form: 'Personal',
   });
 
   const [preview, setPreview] = useState(null);
@@ -64,46 +76,99 @@ function Create() {
     return () => preview && URL.revokeObjectURL(preview);
   }, [preview]);
 
+  // ===============================
+  // 💾 GUARDAR PERFIL (FIX 422)
+  // ===============================
   const guardar = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    try {
-      const formData = new FormData();
-      Object.entries(form).forEach(([key, value]) => {
-        if (value) formData.append(key, value);
-      });
+  const formData = new FormData();
 
-      await axios.post(API_HERBOLARIO, formData, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-
-      alert('🌿 Solicitud enviada correctamente');
-
-      setForm({
-        image: null,
-        first_name: '',
-        last_name: '',
-        bio: '',
-        gender: 'Masculino',
-        state: '',
-        municipality: '',
-        birth_date: '',
-        experience_years: '',
-        agreement: '',
-        contact_form: 'Personal',
-      });
-
-      setPreview(null);
-      // navigate("/cateoni"); // opcional
-
-    } catch (error) {
-      console.error(error);
-      alert('❌ Error al enviar solicitud');
+  Object.entries(form).forEach(([key, value]) => {
+    if (value !== null && value !== "" && value !== undefined) {
+      if (key === "experience_years") {
+        formData.append(key, Number(value));
+      } else if (key === "image" && value instanceof File) {
+        formData.append(key, value);
+      } else if (key !== "image") {
+        formData.append(key, value);
+      }
     }
-  };
+  });
+
+  // 🔥 ESTO ES LA CLAVE
+  if (hasProfile) {
+    formData.append("_method", "PUT");
+  }
+
+  try {
+    await axios.post(
+      "http://localhost/api/herbalist/profile",
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    alert("Perfil guardado correctamente");
+  } catch (error) {
+    console.error("Error backend:", error.response?.data);
+    alert("Error al guardar perfil");
+  }
+};
+
+  // ===============================
+  // 📥 CARGAR PERFIL
+  // ===============================
+  useEffect(() => {
+    if (!token) return;
+
+    const cargarPerfil = async () => {
+      try {
+        const res = await axios.get(
+          "http://localhost/api/herbalist/profile",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        const data = res.data.herbalists;
+        setHasProfile(true);
+
+        setForm({
+          image: null,
+          name: data.name ?? '',
+          first_name: data.first_name ?? '',
+          bio: data.bio ?? '',
+          gender: data.gender ?? 'Masculino',
+          state: data.state ?? '',
+          municipality: data.municipality ?? '',
+          birth_date: data.birth_date ?? '',
+          experience_years: data.experience_years ?? '',
+          agreement: data.agreement ?? '',
+        });
+
+        if (data.image) {
+          setPreview(
+            `http://localhost/storage/imagenes/herbolarios/${data.image}`
+          );
+        }
+      } catch (error) {
+        if (error.response?.status === 404) {
+          setHasProfile(false);
+        } else {
+          console.error("Error al cargar perfil", error);
+        }
+      }
+    };
+
+    cargarPerfil();
+  }, [token]);
+
+  // 👉 aquí sigue tu JSX
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-teal-800 to-emerald-700 flex items-center justify-center p-6">
@@ -115,11 +180,24 @@ function Create() {
       >
         <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl shadow-2xl overflow-hidden">
 
+{/* 🔥 Botón cerrar sesión */}
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: "8px 15px",
+            backgroundColor: "red",
+            color: "white",
+            border: "none",
+            cursor: "pointer"
+          }}
+        >
+          Cerrar sesión
+        </button>
           {/* Header */}
           <div className="relative p-10 bg-gradient-to-r from-emerald-600 to-teal-500">
-            <h1 className="text-4xl font-bold text-white tracking-wide">
-              Nuevo Experto
-            </h1>
+            <h1 className="text-4xl font-bold text-white">
+  "Nuevo Experto"
+</h1>
             <p className="text-emerald-100 mt-2 max-w-xl">
               Registra tus datos como especialista en medicina tradicional con
               un perfil profesional y elegante.
@@ -138,20 +216,33 @@ function Create() {
                 Fotografía del experto
               </label>
               <input
-                type="file"
-                onChange={e => {
-                  setForm(prev => ({ ...prev, image: e.target.files[0] }));
-                  setPreview(URL.createObjectURL(e.target.files[0]));
-                }}
+  type="file"
+  required={!hasProfile}
+  onChange={e => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setForm(prev => ({ ...prev, image: file }));
+    setPreview(URL.createObjectURL(file));
+  }}
                 className="w-full file:mr-4 file:rounded-full file:border-0
                 file:bg-emerald-600 file:px-4 file:py-2
-                file:text-white hover:file:bg-emerald-700 text-white" required
+                file:text-white hover:file:bg-emerald-700 text-white"
               />
+              {preview && (
+  <div className="mt-4 flex justify-center">
+    <img
+      src={preview}
+      alt="Preview"
+      className="w-40 h-40 object-cover rounded-xl border border-white/30 shadow-lg"
+    />
+  </div>
+)}
             </div>
 
             {[
+              ["name", "Nombre"],
               ["first_name", "Apellido paterno"],
-              ["last_name", "Apellido materno"],
               ["birth_date", "Fecha de nacimiento", "date"],
               ["experience_years", "Años de experiencia", "number"],
             ].map(([key, label, type = "text"]) => (
@@ -230,6 +321,20 @@ function Create() {
                 </option>
               ))}
             </select>
+            <select
+              value={form.gender}
+              onChange={e =>
+                setForm(prev => ({ ...prev, gender: e.target.value }))
+              }
+              className="w-full rounded-xl bg-white/20 border border-white/30 px-4 py-3 text-white" required
+              >
+                <option className="text-black bg-white">
+                  Masculino
+                </option>
+                <option className="text-black bg-white">
+                  Femenino
+                </option>
+              </select>
 
             {/* Bio */}
             <textarea
@@ -248,7 +353,7 @@ function Create() {
               Enviar solicitud
             </button>
             <Link
-            to="/"
+            to="/pendingher"
             className="md:col-span-2 mt-6 bg-emerald-600 text-white py-3 rounded-xl font-semibold"
           >
             Regresar

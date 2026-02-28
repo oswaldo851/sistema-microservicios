@@ -76,14 +76,16 @@ export default function Login({ canResetPassword = true }) {
       setStatus("Bienvenido 🌱");
 
       // Redirección por rol
-      if (user.role === "ADMIN") {
+      if (user.role === "ROLE_ADMIN") {
         navigate("/dashboard");
-      } else if (user.role === "BONESETTER") {
+      } else if (user.role === "ROLE_BONESETTER") {
         navigate("/pending");
+      }else if (user.role === "ROLE_HERBALIST") {
+        navigate("/pendingher");
       }else if (user.role === "ROLE_USER") {
         navigate("/home");
       } else {
-        navigate("/pending");
+        navigate("/");
       }
 
     } catch (err) {
@@ -155,6 +157,13 @@ export default function Login({ canResetPassword = true }) {
             >
               {processing ? "Ingresando..." : "Ingresar"}
             </button>
+
+            <p className="text-center text-sm">
+            ¿Aun no tienes cuenta?{" "}
+            <Link to="/register" className="text-emerald-700 underline">
+              Registrarse
+            </Link>
+          </p>
 
           </form>
 

@@ -13,22 +13,27 @@ import java.util.UUID;
 @Service
 public class StorageServiceImpl implements StorageService {
 
-    private final Path root = Paths.get("/app/uploads");
-
     @Override
-public String save(MultipartFile file) {
-    try {
-        if (!Files.exists(root)) Files.createDirectories(root);
+    public String save(MultipartFile file, String folder) {
+        try {
+            Path root = Paths.get("/app/" + folder);
 
-        String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
-        Path destination = root.resolve(filename);
-        Files.copy(file.getInputStream(), destination);
+            if (!Files.exists(root)) {
+                Files.createDirectories(root);
+            }
 
-        return filename; // Devuelve solo el nombre del archivo
-    } catch (IOException e) {
-        throw new RuntimeException("Error al guardar archivo", e);
+            String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
+            Path destination = root.resolve(filename);
+
+            Files.copy(file.getInputStream(), destination);
+
+            return filename;
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error al guardar archivo", e);
+        }
     }
 }
-}
+
 
 

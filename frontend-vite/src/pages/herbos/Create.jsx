@@ -1,10 +1,27 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
-const API_HERBOS = "http://localhost:8080/api/herbolarios";
+const API_HERBOS = "http://localhost/api/herbalist/herbolarios";
 
 export default function CreateHerbolario() {
+  //enviamos token al backend auth
+  const token = localStorage.getItem("token");
+  const navigate = useNavigate();
+  
+    useEffect(() => {
+      const token = localStorage.getItem("token");
+  
+      if (!token) {
+        navigate("/login");
+      }
+    }, [navigate]);
+  
+    const handleLogout = () => {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      navigate("/login");
+    };
   const [form, setForm] = useState({
     image: null,
     Name: "",
@@ -47,7 +64,7 @@ export default function CreateHerbolario() {
 
       await axios.post(API_HERBOS, formData, {
   headers: {
-    Authorization: `Bearer ${localStorage.getItem("token")}`,
+    Authorization: `Bearer ${token}`,
   },
 });
 
@@ -79,6 +96,19 @@ export default function CreateHerbolario() {
     <div className="min-h-screen bg-gradient-to-br from-emerald-900 to-teal-800 flex justify-center p-6">
       <div className="w-full max-w-4xl bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl">
 
+{/* 🔥 Botón cerrar sesión */}
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: "8px 15px",
+            backgroundColor: "red",
+            color: "white",
+            border: "none",
+            cursor: "pointer"
+          }}
+        >
+          Cerrar sesión
+        </button>
         {/* HEADER */}
         <div className="p-8 bg-gradient-to-r from-emerald-600 to-teal-500 rounded-t-3xl text-white">
           <h3 className="text-2xl font-bold">
@@ -169,7 +199,7 @@ export default function CreateHerbolario() {
               Restablecer
             </button>
             <Link
-                        to="/"
+                        to="/pendingher"
                         className="px-6 py-2 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700"
                       >
                         Regresar

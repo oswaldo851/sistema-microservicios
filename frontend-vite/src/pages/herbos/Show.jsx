@@ -1,11 +1,27 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/api/herbolarios";
-const STORAGE_URL = "http://localhost:8080/storage/";
+const API_URL = "http://localhost/api/herbalist/herbolarios";
+const STORAGE_URL = "http://localhost/storage/";
 
 export default function HerboDetail() {
+  //enviamos token al backend auth
+    const navigate = useNavigate();
+    
+      useEffect(() => {
+        const token = localStorage.getItem("token");
+    
+        if (!token) {
+          navigate("/login");
+        }
+      }, [navigate]);
+    
+      const handleLogout = () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+      };
   const { id } = useParams(); // toma el id de la URL
   const [herbolario, setHerbolario] = useState(null);
 
@@ -23,8 +39,21 @@ export default function HerboDetail() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800 px-4 py-10 max-w-4xl mx-auto">
+      {/* 🔥 Botón cerrar sesión */}
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: "8px 15px",
+            backgroundColor: "red",
+            color: "white",
+            border: "none",
+            cursor: "pointer"
+          }}
+        >
+          Cerrar sesión
+        </button>
       <Link
-        to="/"
+        to="/pendingher"
         className="inline-block mb-6 text-emerald-600 hover:underline"
       >
         ← Volver

@@ -73,5 +73,13 @@ public class AuthService {
                 "user", user
         );
     }
+
+    public void updateStatus(Long userId, String status) {
+    User user = userRepository.findById(userId)
+        .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+    user.setStatus(status);
+    userRepository.save(user);
+}
 }
 

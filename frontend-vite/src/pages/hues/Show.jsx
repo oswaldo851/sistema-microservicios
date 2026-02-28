@@ -1,13 +1,29 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, useLocation } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/api/huesero";
+const API_URL = "http://localhost/api/huesero";
 
 export default function HuesDetail() {
   const { id } = useParams(); // toma el id de la URL
   const location = useLocation();
   const [huesero, setHuesero] = useState(location.state?.huesero || null);
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      navigate("/login");
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login");
+  };
 
   useEffect(() => {
     // Si ya venimos del listado con state, no hacemos otra petición
@@ -22,14 +38,41 @@ export default function HuesDetail() {
   if (!huesero) return <p className="text-center mt-10">Cargando...</p>;
 
   const imageUrl = huesero.imageUrl
-    ? `http://localhost/api${huesero.imageUrl}`
+    ? `http://localhost${huesero.imageUrl}`
     : "/placeholder.png";
 
   return (
+<>
+    <header
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          padding: "15px",
+          backgroundColor: "#222",
+          color: "white"
+        }}
+      >
+        <h2>Panel de Especialistas Hueseros👑</h2>
+
+        {/* 🔥 Botón cerrar sesión */}
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: "8px 15px",
+            backgroundColor: "red",
+            color: "white",
+            border: "none",
+            cursor: "pointer"
+          }}
+        >
+          Cerrar sesión
+        </button>
+      </header>
     <div className="min-h-screen bg-gray-50 text-gray-800 px-4 py-10 max-w-5xl mx-auto">
       {/* Volver */}
       <Link
-        to="/"
+        to="/hueseros"
         className="inline-block mb-6 text-emerald-600 hover:text-emerald-800 transition"
       >
         ← Volver
@@ -98,5 +141,6 @@ export default function HuesDetail() {
         </div>
       </div>
     </div>
+    </>
   );
 }

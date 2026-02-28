@@ -57,11 +57,23 @@ export default function Pending() {
           </p>
 
           <Link
-            to="/bones-create"
-            className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
-          >
-            Hueseros
-          </Link>
+                      to="/hueseros"
+                      className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
+                    >
+                      HueserosEnfInd
+                    </Link>
+                    <Link
+                      to="/bones-create"
+                      className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
+                    >
+                      Hueseros
+                    </Link>
+                    <Link
+                      to="/hueseros-create"
+                      className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
+                    >
+                      HueserosCrea
+                    </Link>
         </section>
       </main>
     </>

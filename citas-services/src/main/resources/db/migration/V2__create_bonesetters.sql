@@ -8,8 +8,8 @@ CREATE TABLE bonesetters (
     state VARCHAR(100),
     birth_date DATE,
     experience_years INTEGER,
-    agreement BOOLEAN,
-    contact_form BOOLEAN,
+    agreement VARCHAR(100),
+    contact_form VARCHAR(100),
     municipality VARCHAR(100),
     status VARCHAR(30)
 );

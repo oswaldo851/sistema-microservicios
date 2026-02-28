@@ -31,7 +31,13 @@ public class SecurityConfig {
                 sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**").permitAll()
+                .requestMatchers(
+                "/auth/login",
+                "/auth/register"
+                ).permitAll()
+                .requestMatchers(
+                "/auth/users/status"
+                ).authenticated()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/user/**").hasAnyRole("USER", "ADMIN")
                 .anyRequest().authenticated()
@@ -46,5 +52,4 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
-
 

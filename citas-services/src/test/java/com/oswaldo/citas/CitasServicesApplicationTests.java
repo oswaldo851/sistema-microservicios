@@ -9,5 +9,4 @@ class CitasServicesApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }

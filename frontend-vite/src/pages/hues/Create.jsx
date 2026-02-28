@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -6,6 +6,8 @@ const API_UPLOAD = "http://localhost/api/uploads"; // Cambiado a 8080
 const API_HERBOS = "http://localhost/api/huesero";
 
 export default function CreateHuesero() {
+  //enviamos token al backend auth
+  const token = localStorage.getItem("token");
   const navigate = useNavigate();
   
     useEffect(() => {
@@ -62,7 +64,11 @@ export default function CreateHuesero() {
       const imageData = new FormData();
       imageData.append("file", form.image);
 
-      const uploadResponse = await axios.post(API_UPLOAD, imageData);
+      const uploadResponse = await axios.post(API_UPLOAD, imageData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       const imageUrl = uploadResponse.data.url;
 
       /* 🧾 GUARDAR REGISTRO */
@@ -77,7 +83,13 @@ export default function CreateHuesero() {
         image: imageUrl,
       };
 
-      await axios.post(API_HERBOS, jsonData);
+      //mandar token al servidor
+
+await axios.post(API_HERBOS, jsonData, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
 
       alert("🌿 Registro guardado con éxito");
       navigate("/");
@@ -95,6 +107,19 @@ export default function CreateHuesero() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-900 to-teal-800 flex justify-center p-6">
       <div className="w-full max-w-4xl bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl">
+      {/* 🔥 Botón cerrar sesión */}
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: "8px 15px",
+            backgroundColor: "red",
+            color: "white",
+            border: "none",
+            cursor: "pointer"
+          }}
+        >
+          Cerrar sesión
+        </button>
         <div className="p-8 bg-gradient-to-r from-emerald-600 to-teal-500 rounded-t-3xl text-white">
           <h3 className="text-2xl font-bold">🌿 Nuevo registro herbolario</h3>
         </div>

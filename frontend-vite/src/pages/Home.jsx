@@ -32,42 +32,17 @@ export default function Home() {
           <h1 className="text-4xl font-bold text-green-600">
             Tailwind v4 funcionando ✅
           </h1>
-
           <Link
-            to="/citas"
-            className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
-          >
-            Comenzar con calma
-          </Link>
-          <Link
-            to="/herbolarias"
-            className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
-          >
-            Plantas
-          </Link>
-          <Link
-            to="/plantas"
-            className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
-          >
-            Herbolaria
-          </Link>
-          <Link
-            to="/hueseros"
-            className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
-          >
-            HueserosEnfInd
-          </Link>
-          <Link
-            to="/bones-create"
+            to="/hueseros-front"
             className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
           >
             Hueseros
           </Link>
           <Link
-            to="/hueseros-create"
+            to="/herbolarios-front"
             className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
           >
-            HueserosCrea
+            Herbolarios
           </Link>
         </section>
       </main>

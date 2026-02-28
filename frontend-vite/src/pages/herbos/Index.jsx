@@ -1,20 +1,44 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/api/herbolarios";
-const STORAGE_URL = "http://localhost:8080/storage/";
+const API_URL = "http://localhost/api/herbalist/herbolarios";
+const STORAGE_URL = "http://localhost/storage/";
 
 export default function Index() {
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
 
+  /* ================= AUTH ================= */
   useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login");
+  };
+
+  /* ================= DATA ================= */
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
     axios
-      .get(API_URL)
-      .then((res) => {
-        setItems(res.data.herbolarios ?? []);
+      .get(API_URL, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       })
-      .catch(console.error);
+      .then((res) => {
+        setItems(res.data.herbolarios || []);
+      })
+      .catch((err) => {
+        console.error("Error al cargar herbolarios:", err);
+      });
   }, []);
 
   return (
@@ -25,34 +49,33 @@ export default function Index() {
           <h5 className="font-semibold tracking-wide">
             Medicina Tradicional
           </h5>
-          <div className="hidden md:flex gap-4 text-sm opacity-90">
-            <a href="#" className="hover:text-emerald-200">Twitter</a>
-            <a href="#" className="hover:text-emerald-200">Facebook</a>
-            <a href="#" className="hover:text-emerald-200">Instagram</a>
-            <a href="#" className="hover:text-emerald-200">LinkedIn</a>
-          </div>
+
+          <button
+            onClick={handleLogout}
+            className="bg-red-600 hover:bg-red-700 px-4 py-1 rounded text-sm"
+          >
+            Cerrar sesión
+          </button>
         </div>
       </section>
 
       {/* ===== Hero ===== */}
       <header className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
-        <div className="max-w-7xl mx-auto px-6 py-16 grid gap-6 lg:grid-cols-2 items-center">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">
-              Plantas medicinales y sus usos
-            </h1>
-            <p className="text-lg opacity-95">
-              Las plantas medicinales han sido utilizadas desde tiempos ancestrales
-              para aliviar dolencias y fortalecer la salud de forma natural.
-            </p>
-          </div>
+        <div className="max-w-7xl mx-auto px-6 py-16">
+          <h1 className="text-3xl md:text-4xl font-bold mb-4">
+            Plantas medicinales y sus usos
+          </h1>
+          <p className="text-lg opacity-95 max-w-2xl">
+            Las plantas medicinales han sido utilizadas desde tiempos ancestrales
+            para aliviar dolencias y fortalecer la salud de forma natural.
+          </p>
         </div>
       </header>
 
       {/* ===== Breadcrumb ===== */}
       <nav className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-3 text-sm text-gray-500">
-          <Link to="/" className="hover:text-emerald-600">Inicio</Link>
+          <Link to="/pendingher" className="hover:text-emerald-600">Inicio</Link>
           <span className="mx-2">/</span>
           <span className="text-gray-700 font-medium">Plantas medicinales</span>
         </div>
