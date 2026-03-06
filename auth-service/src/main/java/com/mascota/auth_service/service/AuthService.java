@@ -1,13 +1,13 @@
 package com.mascota.auth_service.service;
 
 import com.mascota.auth_service.component.JwtUtil;
+import com.mascota.auth_service.dto.AuthResponse;
 import com.mascota.auth_service.entity.User;
 import com.mascota.auth_service.repository.UserRepository;
 
-import java.util.Map;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.mascota.auth_service.entity.RefreshToken;
 
 @Service
 public class AuthService {
@@ -15,16 +15,19 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
-                       JwtUtil jwtUtil) {
+                       JwtUtil jwtUtil,
+                   RefreshTokenService refreshTokenService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
+        this.refreshTokenService = refreshTokenService;
     }
 
-    public User register(String email, String password, String role) {
+    public AuthResponse register(String email, String password, String role) {
 
         if (userRepository.findByEmail(email).isPresent()) {
             throw new RuntimeException("Usuario ya existe");
@@ -33,6 +36,7 @@ public class AuthService {
         User user = new User();
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));
+        user.setProvider("local");
 
         switch (role.toLowerCase()) {
             case "admin" -> {
@@ -54,10 +58,28 @@ public class AuthService {
             default -> throw new RuntimeException("El rol aun no esta disponible");
         }
 
-        return userRepository.save(user);
+        userRepository.save(user);
+
+        String token = jwtUtil.generateToken(user);
+
+        RefreshToken refreshToken =
+    refreshTokenService.createRefreshToken(
+        user.getId(),
+        "register-device",
+        "unknown-ip"
+    );
+
+        return new AuthResponse(
+                token,
+                refreshToken.getToken(),
+                user.getId(),
+                user.getEmail(),
+                user.getRole(),
+                user.getStatus()
+        );
     }
 
-    public Map<String, Object> login(String email, String password) {
+    public AuthResponse login(String email, String password, String device, String ip) {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no existe"));
@@ -66,20 +88,100 @@ public class AuthService {
             throw new RuntimeException("Credenciales inválidas");
         }
 
+        String accessToken = jwtUtil.generateToken(user);
+
+        RefreshToken refreshToken =
+        refreshTokenService.createRefreshToken(
+                user.getId(),
+                device,
+                ip
+        );
+
+        return new AuthResponse(
+                accessToken,
+                refreshToken.getToken(),
+                user.getId(),
+                user.getEmail(),
+                user.getRole(),
+                user.getStatus()
+        );
+    }
+
+    public AuthResponse refresh(String refreshTokenString){
+
+        RefreshToken token = refreshTokenService
+                .findByToken(refreshTokenString)
+                .orElseThrow(() -> new RuntimeException("Token no encontrado"));
+
+        if(token.isRevoked()){
+            throw new RuntimeException("Token comprometido");
+        }
+
+        if(refreshTokenService.isExpired(token)){
+            throw new RuntimeException("Token expirado");
+        }
+
+        refreshTokenService.revokeToken(token);
+
+        RefreshToken newToken =
+    refreshTokenService.createRefreshToken(
+        token.getUserId(),
+        token.getDevice(),
+        token.getIpAddress()
+    );
+
+        User user = userRepository.findById(token.getUserId())
+                .orElseThrow();
+
+        String accessToken = jwtUtil.generateToken(user);
+
+        return new AuthResponse(
+                accessToken,
+                newToken.getToken(),
+                user.getId(),
+                user.getEmail(),
+                user.getRole(),
+                user.getStatus()
+        );
+    }
+
+    public AuthResponse loginWithOAuth(String email) {
+
+        User user = userRepository.findByEmail(email)
+        .orElseGet(() -> {
+            User newUser = new User();
+            newUser.setEmail(email);
+            newUser.setPassword(null);
+            newUser.setProvider("google");
+            newUser.setRole("ROLE_USER");
+            newUser.setStatus("accepted");
+            return userRepository.save(newUser);
+        });
+
         String token = jwtUtil.generateToken(user);
 
-        return Map.of(
-                "token", token,
-                "user", user
+        RefreshToken refreshToken =
+    refreshTokenService.createRefreshToken(
+        user.getId(),
+        "google-oauth",
+        "unknown-ip"
+    );
+
+        return new AuthResponse(
+                token,
+                refreshToken.getToken(),
+                user.getId(),
+                user.getEmail(),
+                user.getRole(),
+                user.getStatus()
         );
     }
 
     public void updateStatus(Long userId, String status) {
-    User user = userRepository.findById(userId)
+        User user = userRepository.findById(userId)
         .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-
-    user.setStatus(status);
-    userRepository.save(user);
-}
+        user.setStatus(status);
+        userRepository.save(user);
+    }
 }
 

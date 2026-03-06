@@ -6,77 +6,79 @@ export default function Pending() {
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-
-    if (!token) {
-      navigate("/login");
-    }
+    if (!token) navigate("/login");
   }, [navigate]);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    localStorage.clear();
     navigate("/login");
   };
 
   return (
-    <>
-      <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "15px",
-          backgroundColor: "#222",
-          color: "white"
-        }}
-      >
-        <h2>Panel de Administración de Especialistas Herbolarios👑</h2>
+    <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-green-800 to-teal-900 text-white">
+      
+      {/* 🔝 Header */}
+      <header className="flex items-center justify-between px-8 py-5 backdrop-blur-md bg-white/10 border-b border-white/20">
+        <h2 className="text-xl md:text-2xl font-semibold tracking-wide">
+          Panel de Especialistas Herbolarios 🌿
+        </h2>
 
-        {/* 🔥 Botón cerrar sesión */}
         <button
           onClick={handleLogout}
-          style={{
-            padding: "8px 15px",
-            backgroundColor: "red",
-            color: "white",
-            border: "none",
-            cursor: "pointer"
-          }}
+          className="rounded-xl bg-red-500/90 px-5 py-2 text-sm font-medium hover:bg-red-600 transition shadow-lg"
         >
           Cerrar sesión
         </button>
       </header>
 
-      <main className="home">
-        <section className="home-content">
-          <h1>Todo está en orden.</h1>
+      {/* 🌱 Contenido */}
+      <main className="flex items-center justify-center px-6 py-20">
+        <section className="w-full max-w-3xl rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-10 text-center shadow-2xl">
+          
+          <h1 className="text-4xl font-bold mb-4">
+            Todo está en equilibrio ✨
+          </h1>
 
-          <p>
-            Respira un momento.  
-            Aquí puedes avanzar a tu ritmo, sin prisa.
+          <p className="text-white/80 max-w-xl mx-auto mb-10 leading-relaxed">
+            Respira profundo.  
+            Tu espacio está listo para que avances con calma, claridad y propósito.
           </p>
 
-          <Link
-                      to="/plantas"
-                      className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
-                    >
-                      HerbolariosEnfInd
-                    </Link>
-                    <Link
-                      to="/citas"
-                      className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
-                    >
-                      Herbolarios
-                    </Link>
-                    <Link
-                      to="/herbolarias"
-                      className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 transition"
-                    >
-                      HerbolariosCrea
-                    </Link>
-                    
+          {/* 🔗 Acciones */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <Link
+              to="/plantas"
+              className="group rounded-2xl bg-emerald-500/90 px-6 py-5 font-semibold hover:bg-emerald-600 transition shadow-xl"
+            >
+              🌱
+              <div className="mt-2 group-hover:tracking-wide transition">
+                HerbolariosEnfInd
+              </div>
+            </Link>
+
+            <Link
+              to="/citas"
+              className="group rounded-2xl bg-teal-500/90 px-6 py-5 font-semibold hover:bg-teal-600 transition shadow-xl"
+            >
+              📅
+              <div className="mt-2 group-hover:tracking-wide transition">
+                Herbolarios
+              </div>
+            </Link>
+
+            <Link
+              to="/herbolarias"
+              className="group rounded-2xl bg-lime-500/90 px-6 py-5 font-semibold hover:bg-lime-600 transition shadow-xl text-black"
+            >
+              🌿
+              <div className="mt-2 group-hover:tracking-wide transition">
+                HerbolariosCrea
+              </div>
+            </Link>
+          </div>
+
         </section>
       </main>
-    </>
+    </div>
   );
 }

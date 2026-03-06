@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import axios from "axios";
 import ComentarioModal from "@/components/Comentarios";
 
@@ -9,17 +9,10 @@ const API_RAITING = "http://localhost/api/interaction/raiting";
 export default function HuesDetail() {
 
   //MUESTRA LOS DETALLES DEL REGISTRO
-  const navigate = useNavigate();
   const { id } = useParams(); // 🔥 OBLIGATORIO
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const [huesero, setHuesero] = useState(location.state?.huesero || null);
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
-  };
 
   useEffect(() => {
     // Si ya venimos del listado con state, no hacemos otra petición
@@ -116,40 +109,8 @@ if (!res.ok) {
   //FIN DEL COMENTARIO Y RAITING
   return (
 <>
-    <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "15px",
-          backgroundColor: "#222",
-          color: "white"
-        }}
-      >
-        <h2>Panel de Especialistas Hueseros👑</h2>
-
-        {/* 🔥 Botón cerrar sesión */}
-        <button
-          onClick={handleLogout}
-          style={{
-            padding: "8px 15px",
-            backgroundColor: "red",
-            color: "white",
-            border: "none",
-            cursor: "pointer"
-          }}
-        >
-          Cerrar sesión
-        </button>
-      </header>
+    
     <div className="min-h-screen bg-gray-50 text-gray-800 px-4 py-10 max-w-5xl mx-auto">
-      {/* Volver */}
-      <Link
-        to="/hueseros-front"
-        className="inline-block mb-6 text-emerald-600 hover:text-emerald-800 transition"
-      >
-        ← Volver
-      </Link>
 
       {/* Contenedor principal */}
       <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row gap-6">

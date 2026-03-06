@@ -39,18 +39,15 @@ export default function Login({ canResetPassword = true }) {
     document.title = "Iniciar sesión";
   }, []);
 
-  const roles = [
-    { value: "", label: "-- Selecciona tu camino --" },
-    { value: "front", label: "Usuario" },
-    { value: "admin", label: "Administrador" },
-  ];
-
   const handleChange = (e) => {
     const { name, type, checked, value } = e.target;
     setData({
       ...data,
       [name]: type === "checkbox" ? checked : value,
     });
+  };
+  const handleGoogleLogin = () => {
+    window.location.href = "http://localhost/oauth2/authorization/google";
   };
 
   const submit = async (e) => {
@@ -65,7 +62,7 @@ export default function Login({ canResetPassword = true }) {
         password: data.password,
       });
 
-      const { token, user } = res.data;
+      const { token, ...user } = res.data;
 
       // Guardar token
       localStorage.setItem("token", token);
@@ -157,16 +154,33 @@ export default function Login({ canResetPassword = true }) {
             >
               {processing ? "Ingresando..." : "Ingresar"}
             </button>
+            <div className="flex items-center gap-3 my-2">
+              <div className="flex-1 h-px bg-gray-200"></div>
+              <span className="text-xs text-gray-400">o</span>
+              <div className="flex-1 h-px bg-gray-200"></div>
+            </div>
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              className="w-full flex items-center justify-center gap-3 py-3 rounded-xl border bg-white hover:bg-gray-50 border-gray-300 shadow-sm hover:shadow-md"
+              >
+                <img
+                  src="https://www.svgrepo.com/show/475656/google-color.svg"
+                  className="w-5 h-5"
+                  />
+
+                <span className="text-sm font-medium text-gray-700">
+                  Continuar con Google
+                </span>
+            </button>
 
             <p className="text-center text-sm">
-            ¿Aun no tienes cuenta?{" "}
-            <Link to="/register" className="text-emerald-700 underline">
-              Registrarse
-            </Link>
-          </p>
-
+              ¿Aun no tienes cuenta?{" "}
+              <Link to="/register" className="text-emerald-700 underline">
+                Registrarse
+              </Link>
+            </p>
           </form>
-
           <div className="text-center text-xs text-emerald-800 pt-4">
             La sabiduría ancestral vive en cada persona 🌱
           </div>

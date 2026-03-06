@@ -10,6 +10,8 @@ services:
       - "3307:3306"
     volumes:
       - mysql_mascota:/var/lib/mysql
+    networks:
+      - backend_network
 
   # Laravel backend Mascota
   mascota-backend:
@@ -24,6 +26,8 @@ services:
       - "9000"  # PHP-FPM
     environment:
       JWT_SECRET: mi_clave_super_secreta_123456789
+    networks:
+      - backend_network
 
   postgres-citas:
     image: postgres:15
@@ -36,6 +40,8 @@ services:
       - "5433:5432"
     volumes:
       - postgres_citas:/var/lib/postgresql/data
+    networks:
+      - backend_network
 
   citas-backend:
     build: ./citas-services
@@ -48,6 +54,8 @@ services:
       - postgres-citas
     environment:
       JWT_SECRET: mi_clave_super_secreta_123456789
+    networks:
+      - backend_network
 
   postgres-auth:
     image: postgres:15
@@ -60,6 +68,8 @@ services:
       - "5434:5432"
     volumes:
       - postgres_authdata:/var/lib/postgresql/data
+    networks:
+      - backend_network
 
   auth-service:
     build: ./auth-service
@@ -68,8 +78,19 @@ services:
       - "8082:8080"
     depends_on:
       - postgres-auth
+      - redis
     environment:
       JWT_SECRET: mi_clave_super_secreta_123456789
+    networks:
+      - backend_network
+
+  redis:
+    image: redis:7
+    container_name: auth_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - backend_network
 
   mongodb:
     image: mongo
@@ -81,6 +102,8 @@ services:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
+    networks:
+      - backend_network
 
   interaction-backend:
     build: ./interaction
@@ -91,6 +114,8 @@ services:
       - mongodb
     environment:
       SPRING_DATA_MONGODB_URI: mongodb://admin:1234@mongodb:27017/comentariosdb?authSource=admin
+    networks:
+      - backend_network
 
   nginx:
     image: nginx:alpine
@@ -110,9 +135,16 @@ services:
       - citas-backend
       - auth-service
       - interaction-backend
+    networks:
+      - backend_network
 
 volumes:
   mysql_mascota:
   postgres_citas:
   postgres_authdata:
   mongodb_data:
+  auth_redis:
+
+networks:
+  backend_network:
+    driver: bridge

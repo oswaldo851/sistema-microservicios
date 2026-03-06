@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 export default function Register() {
@@ -10,9 +10,13 @@ export default function Register() {
     password_confirmation: "",
     target: "",
   });
+  const handleGoogleLogin = () => {
+    if (!data.role) return;
+    window.location.href = `http://localhost/oauth2/authorization/google?role=${data.role}`;
+  };
 
   const [modalError, setModalError] = useState(null);
-
+  const navigate = useNavigate();
   const [errors, setErrors] = useState({});
   const [processing, setProcessing] = useState(false);
   const [isPrefilledRole, setIsPrefilledRole] = useState(false);
@@ -57,17 +61,40 @@ export default function Register() {
     const endpoint = "http://localhost/api/auth/register";
 
     try {
-      await axios.post(endpoint, data);
+      const res = await axios.post(endpoint, data);
+
+      const { token, ...user } = res.data;
+
+      // Guardar token
+      localStorage.setItem("token", token);
+
+      // Guardar usuario
+      localStorage.setItem("user", JSON.stringify(user));
+
       alert("Registro exitoso 🌱");
+
+      // 🔥 Redirección automática por rol
+      if (user.role === "ROLE_ADMIN") {
+        navigate("/dashboard");
+      } else if (user.role === "ROLE_BONESETTER") {
+        navigate("/pending");
+      } else if (user.role === "ROLE_HERBALIST") {
+        navigate("/pendingher");
+      } else if (user.role === "ROLE_USER") {
+        navigate("/home");
+      } else {
+        navigate("/");
+      }
+
     } catch (err) {
-  if (err.response?.data?.message) {
-    setModalError(err.response.data.message);
-  } else {
-    setModalError("Ocurrió un error inesperado");
-  }
-} finally {
-  setProcessing(false);
-}
+      if (err.response?.data?.message) {
+        setModalError(err.response.data.message);
+      } else {
+        setModalError("Ocurrió un error inesperado");
+      }
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (
@@ -150,6 +177,37 @@ export default function Register() {
           >
             {processing ? "Creando..." : "Crear cuenta"}
           </button>
+          <div className="flex items-center gap-3 my-2">
+            <div className="flex-1 h-px bg-gray-200"></div>
+            <span className="text-xs text-gray-400">o</span>
+            <div className="flex-1 h-px bg-gray-200"></div>
+          </div>
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={!data.role}
+            className={`w-full flex items-center justify-center gap-3 py-3 rounded-xl border transition
+            ${
+              data.role
+              ? "bg-white hover:bg-gray-50 border-gray-300 shadow-sm hover:shadow-md"
+              : "bg-gray-100 border-gray-200 cursor-not-allowed opacity-60"
+            }`}
+          >
+            <img
+              src="https://www.svgrepo.com/show/475656/google-color.svg"
+              className="w-5 h-5"
+            />
+
+            <span className="text-sm font-medium text-gray-700">
+              Continuar con Google
+            </span>
+          </button>
+
+          {!data.role && (
+            <p className="text-xs text-gray-400 text-center">
+              Selecciona un rol para continuar con Google
+            </p>
+          )}
 
           <p className="text-center text-sm">
             ¿Ya tienes cuenta?{" "}
@@ -161,36 +219,32 @@ export default function Register() {
       </div>
 
       {modalError && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-    <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl animate-fade-in">
       
-      <div className="flex flex-col items-center text-center">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100">
-          <span className="text-2xl text-emerald-700">🌿</span>
+            <div className="flex flex-col items-center text-center">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100">
+                <span className="text-2xl text-emerald-700">🌿</span>
+              </div>
+
+              <h3 className="text-lg font-semibold text-emerald-900 mb-2">
+                Atención
+              </h3>
+
+              <p className="text-sm text-gray-600 mb-6">
+                {modalError}
+              </p>
+
+              <button
+                onClick={() => setModalError(null)}
+                className="rounded-xl bg-emerald-700 px-6 py-2 text-white text-sm font-medium hover:bg-emerald-800 transition"
+              >
+                Entendido
+              </button>
+            </div>
+          </div>
         </div>
-
-        <h3 className="text-lg font-semibold text-emerald-900 mb-2">
-          Atención
-        </h3>
-
-        <p className="text-sm text-gray-600 mb-6">
-          {modalError}
-        </p>
-
-        <button
-          onClick={() => setModalError(null)}
-          className="rounded-xl bg-emerald-700 px-6 py-2 text-white text-sm font-medium hover:bg-emerald-800 transition"
-        >
-          Entendido
-        </button>
-      </div>
-
-    </div>
-  </div>
-)}
-
-
-
+      )}
     </div>
   );
 }

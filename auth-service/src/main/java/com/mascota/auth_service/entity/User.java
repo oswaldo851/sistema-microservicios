@@ -11,12 +11,14 @@ public class User {
     private Long id;
     @Column(unique = true, nullable = false)
     private String email;
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String password;
     @Column(nullable = false)
     private String role;
     @Column(nullable = false)
     private String status;
+    @Column(nullable = false)
+    private String provider;
 
     // getters y setters
     public Long getId() {return id;}
@@ -29,4 +31,6 @@ public class User {
     public void setRole(String role) {this.role = role;}
     public String getStatus() {return status;}
     public void setStatus(String status) {this.status = status;}
+    public String getProvider() {return provider;}
+    public void setProvider(String provider) {this.provider = provider;}
 }

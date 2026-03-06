@@ -18,6 +18,8 @@ import Hueshow from "./pages/front/hues/Show";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Dashboard from "./pages/admin/Dashboard";
+import MainLayout from "./layouts/MainLayout";
+import MainLayoutDetails from "./layouts/MainLayoutDetails";
 
 function App() {
   return (
@@ -30,7 +32,6 @@ function App() {
       <Route path="/plantas" element={<Index />} /> 
       <Route path="/herbos/:id" element={<HerboDetail />} /> 
       <Route path="/pendingher" element={<HersPend />} />
-      <Route path="/herbolarios-front" element={<Herbosfront />} />
       <Route path="/herbolas/:id" element={<Herboshow />} />
       <Route path="/herbo-edit" element={<Herbosedit />} />
 
@@ -39,12 +40,20 @@ function App() {
       <Route path="/hueseros-create" element={<Hues />} /> 
       <Route path="/hues/:id" element={<HueDetail />} /> 
       <Route path="/hueseros" element={<Huesis />} />
-      <Route path="/hueseros-front" element={<Huesfront />} />
-      <Route path="/hueser/:id" element={<Hueshow />} />
+      
 
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/dashboard" element={<Dashboard />} />
+
+      <Route element={<MainLayout />}>
+      <Route path="/herbolarios-front" element={<Herbosfront />} />
+      <Route path="/hueseros-front" element={<Huesfront />} />
+      </Route>
+
+      <Route element={<MainLayoutDetails />}>
+      <Route path="/hueser/:id" element={<Hueshow />} />
+      </Route>
 
       {/* Futuras vistas */}
       {/* <Route path="/login" element={<Login />} /> */}
