@@ -9,10 +9,30 @@ export default function Pending() {
     if (!token) navigate("/login");
   }, [navigate]);
 
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate("/login");
-  };
+  const handleLogout = async () => {
+  try {
+
+    const refreshToken = localStorage.getItem("refreshToken");
+    const token = localStorage.getItem("token");
+
+    await fetch("http://localhost/api/auth/logout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        refreshToken: refreshToken
+      })
+    });
+
+  } catch (error) {
+    console.error("Error logout", error);
+  }
+
+  localStorage.clear();
+  navigate("/login");
+};
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-green-800 to-teal-900 text-white">

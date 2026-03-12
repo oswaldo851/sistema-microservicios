@@ -25,7 +25,7 @@ services:
     expose:
       - "9000"  # PHP-FPM
     environment:
-      JWT_SECRET: mi_clave_super_secreta_123456789
+      JWT_SECRET: ${JWT_SECRET}
     networks:
       - backend_network
 
@@ -53,7 +53,7 @@ services:
     depends_on:
       - postgres-citas
     environment:
-      JWT_SECRET: mi_clave_super_secreta_123456789
+      JWT_SECRET: ${JWT_SECRET}
     networks:
       - backend_network
 
@@ -80,7 +80,9 @@ services:
       - postgres-auth
       - redis
     environment:
-      JWT_SECRET: mi_clave_super_secreta_123456789
+      JWT_SECRET: ${JWT_SECRET}
+      CLIENT-ID: ${CLIENT_ID}
+      CLIENT-SECRET: ${CLIENT_SECRET}
     networks:
       - backend_network
 

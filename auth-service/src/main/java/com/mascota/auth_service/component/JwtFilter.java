@@ -47,7 +47,7 @@ protected void doFilterInternal(
             }
 
             // 2️⃣ Verificar si ya está en Redis
-            Object cachedUser = authCacheService.getToken(token);
+            String cachedUser = authCacheService.getToken(token);
 
             Claims claims;
 
@@ -56,10 +56,12 @@ protected void doFilterInternal(
                 claims = jwtUtil.getClaims(token);
 
                 // Guardar en Redis con TTL (ejemplo 1 hora)
-                authCacheService.saveToken(token, claims, 3600);
+                long ttl = (claims.getExpiration().getTime() - System.currentTimeMillis()) / 1000;
+
+                authCacheService.saveToken(token, claims.getSubject(), ttl);
 
             } else {
-                claims = (Claims) cachedUser;
+                claims = jwtUtil.getClaims(token);
             }
 
             String role = claims.get("role", String.class);

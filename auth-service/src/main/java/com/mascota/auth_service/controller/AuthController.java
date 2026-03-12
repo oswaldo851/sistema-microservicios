@@ -1,5 +1,6 @@
 package com.mascota.auth_service.controller;
 
+import com.mascota.auth_service.service.AuthCacheService;
 import com.mascota.auth_service.service.AuthService;
 import com.mascota.auth_service.service.RefreshTokenService;
 
@@ -20,11 +21,14 @@ public class AuthController {
 
     private final AuthService authService;
     private final RefreshTokenService refreshTokenService;
+    private final AuthCacheService authCacheService;
 
     public AuthController(AuthService authService,
-                      RefreshTokenService refreshTokenService) {
+                      RefreshTokenService refreshTokenService,
+                    AuthCacheService authCacheService) {
     this.authService = authService;
     this.refreshTokenService = refreshTokenService;
+    this.authCacheService = authCacheService;
 }
 
     @PostMapping("/register")
@@ -74,11 +78,18 @@ public ResponseEntity<?> updateStatus(
         );
     }
     @PostMapping("/logout")
-public ResponseEntity<?> logout(@RequestBody RefreshRequest request){
+public ResponseEntity<?> logout(
+        @RequestBody RefreshRequest request,
+        HttpServletRequest httpRequest
+){
+
+    String header = httpRequest.getHeader("Authorization");
+    String accessToken = header.substring(7);
 
     refreshTokenService.revokeByToken(request.getRefreshToken());
 
+    authCacheService.blacklistToken(accessToken, 900);
+
     return ResponseEntity.ok().build();
 }
-
 }

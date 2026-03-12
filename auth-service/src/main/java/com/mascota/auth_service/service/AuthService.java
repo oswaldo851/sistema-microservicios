@@ -16,15 +16,18 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final RefreshTokenService refreshTokenService;
+    private final AuthCacheService authCacheService;
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        JwtUtil jwtUtil,
-                   RefreshTokenService refreshTokenService) {
+                   RefreshTokenService refreshTokenService,
+                AuthCacheService authCacheService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.refreshTokenService = refreshTokenService;
+        this.authCacheService = authCacheService;
     }
 
     public AuthResponse register(String email, String password, String role) {
@@ -62,6 +65,12 @@ public class AuthService {
 
         String token = jwtUtil.generateToken(user);
 
+        authCacheService.saveToken(
+        token,
+        user.getId().toString(),
+        900
+        );
+
         RefreshToken refreshToken =
     refreshTokenService.createRefreshToken(
         user.getId(),
@@ -89,6 +98,12 @@ public class AuthService {
         }
 
         String accessToken = jwtUtil.generateToken(user);
+
+        authCacheService.saveToken(
+        accessToken,
+        user.getId().toString(),
+        900 // 15 minutos
+        );
 
         RefreshToken refreshToken =
         refreshTokenService.createRefreshToken(
@@ -124,16 +139,22 @@ public class AuthService {
         refreshTokenService.revokeToken(token);
 
         RefreshToken newToken =
-    refreshTokenService.createRefreshToken(
+        refreshTokenService.createRefreshToken(
         token.getUserId(),
         token.getDevice(),
         token.getIpAddress()
-    );
+        );
 
         User user = userRepository.findById(token.getUserId())
                 .orElseThrow();
 
         String accessToken = jwtUtil.generateToken(user);
+
+        authCacheService.saveToken(
+        accessToken,
+        user.getId().toString(),
+        900
+        );
 
         return new AuthResponse(
                 accessToken,
@@ -160,12 +181,18 @@ public class AuthService {
 
         String token = jwtUtil.generateToken(user);
 
+        authCacheService.saveToken(
+        token,
+        user.getId().toString(),
+        900
+        );
+
         RefreshToken refreshToken =
-    refreshTokenService.createRefreshToken(
+        refreshTokenService.createRefreshToken(
         user.getId(),
         "google-oauth",
         "unknown-ip"
-    );
+        );
 
         return new AuthResponse(
                 token,
